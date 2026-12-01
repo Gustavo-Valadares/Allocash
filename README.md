@@ -24,11 +24,11 @@ Interface mobile-first, em dark mode, empacotável como app Android via Capacito
 
 ## Como rodar
 
-Requisitos: Node 18+ e [Bun](https://bun.sh) (ou npm).
+Requisitos: Node 18+ e npm.
 
 ```bash
-bun install
-bun run dev
+npm install
+npm run dev
 ```
 
 A aplicação sobe em `http://localhost:8080`.
@@ -47,18 +47,19 @@ As chaves `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` estão previstas para a
 
 | Comando | Ação |
 |---|---|
-| `bun run dev` | Servidor de desenvolvimento |
-| `bun run build` | Build de produção em `dist/` |
-| `bun run preview` | Pré-visualiza o build |
-| `bun run lint` | ESLint |
-| `bun run test` | Testes unitários (Vitest) |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção em `dist/` |
+| `npm run preview` | Pré-visualiza o build |
+| `npm run lint` | ESLint |
+| `npm run test` | Testes unitários (Vitest) |
+| `npx playwright test` | Testes E2E (pasta `e2e/`) |
 
 ## Android
 
 O projeto é empacotado com Capacitor (`appId: com.Allocash.app`):
 
 ```bash
-bun run build
+npm run build
 npx cap sync android
 npx cap open android
 ```
