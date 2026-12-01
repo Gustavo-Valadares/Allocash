@@ -7,7 +7,7 @@ export const mockSets: ReserveSet[] = [
   {
     id: "mock-salario",
     name: "Salário mensal",
-    createdAt: Date.UTC(2026, 5, 1),
+    createdAt: new Date(2026, 5, 1, 12).getTime(),
     reserves: [
       { id: "s1", name: "Contas fixas", percentage: 45 },
       { id: "s2", name: "Investimentos", percentage: 27 },
@@ -18,7 +18,7 @@ export const mockSets: ReserveSet[] = [
   {
     id: "mock-freela",
     name: "Freela",
-    createdAt: Date.UTC(2026, 6, 10),
+    createdAt: new Date(2026, 6, 10, 12).getTime(),
     reserves: [
       { id: "f1", name: "Investimentos", percentage: 38 },
       { id: "f2", name: "Equipamento", percentage: 24 },
@@ -39,12 +39,12 @@ const record = (id: string, date: number, capital: number, set: ReserveSet): All
 });
 
 export const mockHistory: AllocationRecord[] = [
-  record("h1", Date.UTC(2026, 6, 5), 4800, salario),
-  record("h2", Date.UTC(2026, 6, 22), 1350, freela),
-  record("h3", Date.UTC(2026, 7, 5), 4800, salario),
-  record("h4", Date.UTC(2026, 8, 5), 5100, salario),
-  record("h5", Date.UTC(2026, 8, 18), 2200, freela),
-  record("h6", Date.UTC(2026, 9, 5), 5100, salario),
-  record("h7", Date.UTC(2026, 10, 5), 5100, salario),
-  record("h8", Date.UTC(2026, 10, 27), 900, freela),
+  record("h1", new Date(2026, 6, 5, 12).getTime(), 4800, salario),
+  record("h2", new Date(2026, 6, 22, 12).getTime(), 1350, freela),
+  record("h3", new Date(2026, 7, 5, 12).getTime(), 4800, salario),
+  record("h4", new Date(2026, 8, 5, 12).getTime(), 5100, salario),
+  record("h5", new Date(2026, 8, 18, 12).getTime(), 2200, freela),
+  record("h6", new Date(2026, 9, 5, 12).getTime(), 5100, salario),
+  record("h7", new Date(2026, 10, 5, 12).getTime(), 5100, salario),
+  record("h8", new Date(2026, 10, 27, 12).getTime(), 900, freela),
 ];

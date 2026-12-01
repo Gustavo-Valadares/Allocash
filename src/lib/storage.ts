@@ -4,7 +4,7 @@ const SETS_KEY = "budget.reserveSets";
 
 // localStorage é entrada não confiável: pode ter sido editado à mão,
 // corrompido ou gravado por uma versão antiga do app. Valida antes de usar.
-const isReserve = (r: unknown): r is Reserve =>
+export const isReserve = (r: unknown): r is Reserve =>
   typeof r === "object" &&
   r !== null &&
   typeof (r as Reserve).id === "string" &&

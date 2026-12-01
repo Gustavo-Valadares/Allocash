@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Plus, PieChart, ClipboardEdit, Trash2, Filter, ChevronRight, Check, Loader2, X, GripVertical } from "lucide-react";
+import { Plus, PieChart, ClipboardEdit, Trash2, Filter, ChevronRight, Check, Loader2, X, GripVertical, Save } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -27,6 +27,9 @@ import ReserveModal from "@/components/ReserveModal";
 import SetNameModal from "@/components/SetNameModal";
 import { toast } from "@/hooks/use-toast";
 import { loadSets, saveSets, sameReserves } from "@/lib/storage";
+import { records } from "@/lib/records";
+import { parseMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Reserve, ReserveSet } from "@/types";
 
 const Index = () => {
@@ -71,7 +74,8 @@ const Index = () => {
     return () => clearTimeout(t);
   }, [autoSavedAt]);
 
-  const capitalValue = parseFloat(capital.replace(/[^\d.,]/g, "").replace(",", ".")) || 0;
+  const capitalValue = parseMoney(capital);
+  const activeSet = sets.find((s) => s.id === activeSetId);
 
   const totalPercentage = useMemo(
     () => reserves.reduce((sum, r) => sum + r.percentage, 0),
@@ -79,6 +83,24 @@ const Index = () => {
   );
 
   const remainingPercentage = 100 - totalPercentage;
+
+  // Registro: o botão aparece quando há capital e reservas; fica apagado
+  // enquanto o que está na tela for igual ao último registro salvo.
+  const [lastSavedKey, setLastSavedKey] = useState<string | null>(null);
+  const recordKey = JSON.stringify([capitalValue, reserves.map((r) => [r.name, r.percentage])]);
+  const canRecord = capitalValue > 0 && reserves.length > 0 && totalPercentage <= 100;
+  const isRecordSaved = recordKey === lastSavedKey;
+
+  const handleSaveRecord = () => {
+    if (!canRecord || isRecordSaved) return;
+    records.add({
+      capital: capitalValue,
+      setName: activeSet?.name ?? "Sem filtro",
+      reserves: reserves.map((r) => ({ ...r })),
+    });
+    setLastSavedKey(recordKey);
+    toast({ title: "Registro salvo", description: "Disponível em Estatísticas." });
+  };
 
   const handleSave = (name: string, percentage: number) => {
     if (editingReserve) {
@@ -148,7 +170,6 @@ const Index = () => {
     setActiveSetId(null);
   };
 
-  const activeSet = sets.find((s) => s.id === activeSetId);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -189,7 +210,7 @@ const Index = () => {
         </div>
       </div>
 
-      <main className="container max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
+      <main className={cn("container max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8", canRecord && "pb-28")}>
         {/* Meus Filtros */}
         <Collapsible open={setsOpen} onOpenChange={setSetsOpen} asChild>
           <section className="space-y-4">
@@ -371,6 +392,26 @@ const Index = () => {
           </section>
         </Collapsible>
       </main>
+
+      {canRecord && (
+        <button
+          type="button"
+          onClick={handleSaveRecord}
+          disabled={isRecordSaved}
+          className={cn(
+            "fixed right-4 z-40 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-8 md:right-8",
+            "inline-flex h-14 items-center gap-2 rounded-full px-5 text-sm font-semibold shadow-lg",
+            "transition-all duration-300 animate-in fade-in-0 zoom-in-95",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            isRecordSaved
+              ? "bg-card text-muted-foreground border border-border shadow-none cursor-default"
+              : "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95"
+          )}
+        >
+          {isRecordSaved ? <Check className="h-5 w-5" /> : <Save className="h-5 w-5" />}
+          {isRecordSaved ? "Registro salvo" : "Salvar Registro"}
+        </button>
+      )}
 
       <ReserveModal
         open={modalOpen}

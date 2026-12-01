@@ -18,4 +18,6 @@ export interface AllocationRecord {
   capital: number;
   setName: string;
   reserves: Reserve[];
+  /** Quando foi para a lixeira. Ausente = registro ativo. */
+  deletedAt?: number;
 }
