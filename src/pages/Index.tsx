@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Plus, PieChart, ClipboardEdit, Trash2, Filter, ChevronRight, Check, Loader2, X, GripVertical, Save } from "lucide-react";
+import { Plus, PieChart, ClipboardEdit, Trash2, Wallet, ChevronRight, Check, Loader2, X, GripVertical, Save } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import ReserveCard from "@/components/ReserveCard";
+import ReserveViews from "@/components/ReserveViews";
 import ReserveModal from "@/components/ReserveModal";
 import SetNameModal from "@/components/SetNameModal";
 import { toast } from "@/hooks/use-toast";
@@ -39,7 +39,7 @@ const Index = () => {
   const [editingReserve, setEditingReserve] = useState<Reserve | null>(null);
 
   // Lazy init: lê o storage antes do primeiro render, então o efeito de
-  // persistência nunca grava uma lista vazia por cima dos filtros salvos.
+  // persistência nunca grava uma lista vazia por cima das carteiras salvas.
   const [sets, setSets] = useState<ReserveSet[]>(loadSets);
   const [setNameModalOpen, setSetNameModalOpen] = useState(false);
   const [activeSetId, setActiveSetId] = useState<string | null>(null);
@@ -52,8 +52,8 @@ const Index = () => {
     saveSets(sets);
   }, [sets]);
 
-  // Salvamento automático: alterações nas reservas de um filtro aplicado
-  // são gravadas no próprio filtro.
+  // Salvamento automático: alterações nas reservas de uma carteira aplicada
+  // são gravadas na própria carteira.
   useEffect(() => {
     if (!activeSetId) return;
     const active = sets.find((s) => s.id === activeSetId);
@@ -95,7 +95,7 @@ const Index = () => {
     if (!canRecord || isRecordSaved) return;
     records.add({
       capital: capitalValue,
-      setName: activeSet?.name ?? "Sem filtro",
+      setName: activeSet?.name ?? "Sem carteira",
       reserves: reserves.map((r) => ({ ...r })),
     });
     setLastSavedKey(recordKey);
@@ -136,7 +136,7 @@ const Index = () => {
           s.id === activeSetId ? { ...s, name, reserves: [...reserves] } : s
         )
       );
-      toast({ title: "Filtro atualizado", description: `"${name}" foi atualizado.` });
+      toast({ title: "Carteira atualizada", description: `"${name}" foi atualizada.` });
     } else {
       const newSet: ReserveSet = {
         id: crypto.randomUUID(),
@@ -146,7 +146,7 @@ const Index = () => {
       };
       setSets((prev) => [newSet, ...prev]);
       setActiveSetId(newSet.id);
-      toast({ title: "Filtro salvo", description: `"${name}" foi adicionado em Meus filtros.` });
+      toast({ title: "Carteira salva", description: `"${name}" foi adicionada em Carteiras.` });
     }
   };
 
@@ -211,14 +211,14 @@ const Index = () => {
       </div>
 
       <main className={cn("container max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8", canRecord && "pb-28")}>
-        {/* Meus Filtros */}
+        {/* Carteiras */}
         <Collapsible open={setsOpen} onOpenChange={setSetsOpen} asChild>
           <section className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <CollapsibleTrigger asChild>
                 <button className="flex items-center gap-2 text-lg font-semibold group">
-                  <Filter className="h-5 w-5" />
-                  Meus Filtros
+                  <Wallet className="h-5 w-5" />
+                  Carteiras
                   <span className="text-xs text-muted-foreground font-normal">({sets.length})</span>
                   <ChevronRight
                     className={`h-4 w-4 text-muted-foreground transition-transform ${setsOpen ? "rotate-90" : ""}`}
@@ -231,10 +231,10 @@ const Index = () => {
                   variant="outline"
                   onClick={handleNewSet}
                   className="gap-2"
-                  title="Remover filtro atual"
+                  title="Remover carteira atual"
                 >
                   <X className="h-4 w-4" />
-                  <span className="hidden sm:inline">Remover filtro</span>
+                  <span className="hidden sm:inline">Remover carteira</span>
                 </Button>
               )}
             </div>
@@ -243,7 +243,7 @@ const Index = () => {
               {sets.length === 0 ? (
                 <Card>
                   <CardContent className="py-8 text-center text-muted-foreground text-sm">
-                    Nenhum filtro salvo. Crie reservas abaixo e clique em "Salvar filtro".
+                    Nenhuma carteira salva. Crie reservas abaixo e clique em "Nova Carteira".
                   </CardContent>
                 </Card>
               ) : (
@@ -258,7 +258,7 @@ const Index = () => {
                   >
                     <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 snap-x snap-mandatory">
                       {sets.map((set) => (
-                        <SortableFilterCard
+                        <SortableWalletCard
                           key={set.id}
                           set={set}
                           isActive={set.id === activeSetId}
@@ -285,7 +285,7 @@ const Index = () => {
                   <div>
                     <h2 className="font-semibold flex items-center gap-2">
                       <span className={activeSet ? "text-xl" : "text-lg"}>
-                        {activeSet ? activeSet.name : "Reservas"}
+                        {activeSet ? activeSet.name : "Distribuição"}
                       </span>
                       <span className="text-xs text-muted-foreground font-normal">({reserves.length})</span>
                       <ChevronRight
@@ -293,7 +293,7 @@ const Index = () => {
                       />
                     </h2>
                     {activeSet && (
-                      <p className="text-xs text-muted-foreground">Editando filtro salvo</p>
+                      <p className="text-xs text-muted-foreground">Editando carteira salva</p>
                     )}
                     {autoSavedAt !== null && (
                       <p
@@ -301,7 +301,7 @@ const Index = () => {
                         className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary animate-in fade-in-0"
                       >
                         <Check className="h-3 w-3" />
-                        Filtros salvos automaticamente
+                        Carteira salva automaticamente
                       </p>
                     )}
                   </div>
@@ -320,11 +320,11 @@ const Index = () => {
                     <ClipboardEdit className="h-4 w-4" />
                   ) : (
                     <span className="relative inline-flex items-center justify-center">
-                      <Filter className="h-4 w-4" />
+                      <Wallet className="h-4 w-4" />
                       <Plus className="h-2.5 w-2.5 absolute -right-2 -top-1 stroke-[3]" />
                     </span>
                   )}
-                  <span className="hidden sm:inline">{activeSet ? "Renomear" : "Novo Filtro"}</span>
+                  <span className="hidden sm:inline">{activeSet ? "Renomear" : "Nova Carteira"}</span>
                 </Button>
                 <Button onClick={handleNew} size="sm" disabled={remainingPercentage <= 0}>
                   <Plus className="h-4 w-4 mr-1" />
@@ -371,22 +371,16 @@ const Index = () => {
                   <PieChart className="h-12 w-12 mx-auto mb-3 opacity-30" />
                   <p>Nenhuma reserva criada.</p>
                   <p className="text-sm">
-                    Clique em "Nova Reserva" para começar ou aplique um filtro salvo.
+                    Clique em "Nova Reserva" para começar ou aplique uma carteira salva.
                   </p>
                 </div>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {reserves.map((reserve) => (
-                    <ReserveCard
-                      key={reserve.id}
-                      name={reserve.name}
-                      percentage={reserve.percentage}
-                      value={(capitalValue * reserve.percentage) / 100}
-                      onEdit={() => handleEdit(reserve)}
-                      onDelete={() => handleDelete(reserve.id)}
-                    />
-                  ))}
-                </div>
+                <ReserveViews
+                  reserves={reserves}
+                  capital={capitalValue}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                />
               )}
             </CollapsibleContent>
           </section>
@@ -398,9 +392,11 @@ const Index = () => {
           type="button"
           onClick={handleSaveRecord}
           disabled={isRecordSaved}
+          aria-label={isRecordSaved ? "Registro salvo" : "Salvar registro"}
+          title={isRecordSaved ? "Registro salvo" : "Salvar registro"}
           className={cn(
             "fixed right-4 z-40 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-8 md:right-8",
-            "inline-flex h-14 items-center gap-2 rounded-full px-5 text-sm font-semibold shadow-lg",
+            "inline-flex h-14 w-14 items-center justify-center rounded-full shadow-lg",
             "transition-all duration-300 animate-in fade-in-0 zoom-in-95",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             isRecordSaved
@@ -408,8 +404,7 @@ const Index = () => {
               : "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95"
           )}
         >
-          {isRecordSaved ? <Check className="h-5 w-5" /> : <Save className="h-5 w-5" />}
-          {isRecordSaved ? "Registro salvo" : "Salvar Registro"}
+          {isRecordSaved ? <Check className="h-6 w-6" /> : <Save className="h-6 w-6" />}
         </button>
       )}
 
@@ -434,7 +429,7 @@ const Index = () => {
   );
 };
 
-interface SortableFilterCardProps {
+interface SortableWalletCardProps {
   set: ReserveSet;
   isActive: boolean;
   isApplying: boolean;
@@ -443,14 +438,14 @@ interface SortableFilterCardProps {
   onDelete: () => void;
 }
 
-function SortableFilterCard({
+function SortableWalletCard({
   set,
   isActive,
   isApplying,
   applyingAny,
   onApply,
   onDelete,
-}: SortableFilterCardProps) {
+}: SortableWalletCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: set.id });
 
@@ -513,7 +508,7 @@ function SortableFilterCard({
               )}
               <button
                 type="button"
-                aria-label="Excluir filtro"
+                aria-label="Excluir carteira"
                 className="h-7 w-7 inline-flex items-center justify-center rounded-md text-destructive hover:bg-destructive/10 transition-colors"
                 onClick={(e) => {
                   e.stopPropagation();

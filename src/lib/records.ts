@@ -22,7 +22,11 @@ const isRecord = (r: unknown): r is AllocationRecord => {
 function read(): AllocationRecord[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter(isRecord) : [];
+    if (!Array.isArray(parsed)) return [];
+    // Migração: registros antigos usavam "Sem filtro" (antes de filtro → carteira).
+    return parsed
+      .filter(isRecord)
+      .map((r) => (r.setName === "Sem filtro" ? { ...r, setName: "Sem carteira" } : r));
   } catch {
     return [];
   }

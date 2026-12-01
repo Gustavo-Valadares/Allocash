@@ -23,7 +23,7 @@ test.describe("navegação", () => {
   });
 });
 
-test("salvamento automático ao editar filtro aplicado", async ({ page }) => {
+test("salvamento automático ao editar carteira aplicada", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() =>
     localStorage.setItem(
@@ -42,7 +42,7 @@ test("salvamento automático ao editar filtro aplicado", async ({ page }) => {
   await page.getByLabel("Porcentagem (%)").fill("30");
   await page.getByRole("button", { name: "Salvar" }).click();
 
-  await expect(page.getByRole("status").filter({ hasText: "Filtros salvos automaticamente" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Carteira salva automaticamente" })).toBeVisible();
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("budget.reserveSets")!));
   expect(stored[0].reserves.map((r: { name: string }) => r.name)).toEqual(["Lazer", "Investir"]);
 
@@ -54,5 +54,5 @@ test("localStorage corrompido não quebra o app", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("budget.reserveSets", '{"nao":"é lista"'));
   await page.reload();
-  await expect(page.getByText("Nenhum filtro salvo")).toBeVisible();
+  await expect(page.getByText("Nenhuma carteira salva")).toBeVisible();
 });

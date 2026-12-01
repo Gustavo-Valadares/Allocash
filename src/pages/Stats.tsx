@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from "recharts";
-import { ChevronRight, Filter, FlaskConical, History, RotateCcw, Trash2, X } from "lucide-react";
+import { ChevronRight, FlaskConical, Wallet, History, RotateCcw, Trash2, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -89,7 +89,7 @@ const Stats = () => {
 
   const total = history.reduce((sum, r) => sum + r.capital, 0);
   const average = history.length ? total / history.length : 0;
-  const filtersUsed = new Set(history.map((r) => r.setName)).size;
+  const walletsUsed = new Set(history.map((r) => r.setName)).size;
 
   const chartData: ChartDatum[] = useMemo(
     () =>
@@ -138,7 +138,7 @@ const Stats = () => {
         <StatTile
           label="Registros"
           value={String(history.length)}
-          hint={`${filtersUsed} ${filtersUsed === 1 ? "filtro usado" : "filtros usados"}`}
+          hint={`${walletsUsed} ${walletsUsed === 1 ? "carteira usada" : "carteiras usadas"}`}
         />
         <StatTile label="Capital distribuído" value={formatBRL(total)} />
         <div className="col-span-2 lg:col-span-1">
@@ -180,8 +180,8 @@ const Stats = () => {
       {sets.length > 0 && (
         <section className="space-y-4">
           <h3 className="flex items-center gap-2 font-semibold">
-            <Filter className="h-4 w-4" />
-            Distribuição dos filtros
+            <Wallet className="h-4 w-4" />
+            Distribuição das carteiras
           </h3>
           <div className="grid gap-4 sm:grid-cols-2">
             {sets.map((set) => (

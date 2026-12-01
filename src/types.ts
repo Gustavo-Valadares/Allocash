@@ -11,7 +11,7 @@ export interface ReserveSet {
   createdAt: number;
 }
 
-/** Um capital distribuído por um filtro em determinado momento. */
+/** Um capital distribuído por uma carteira em determinado momento. */
 export interface AllocationRecord {
   id: string;
   date: number;

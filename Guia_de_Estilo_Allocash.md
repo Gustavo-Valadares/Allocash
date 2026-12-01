@@ -46,7 +46,7 @@ Espessura da linha (Stroke width): **2px** (padrão do Lucide, em viewBox 24x24)
 
 Arredondamento (Border-radius): base `--radius` = **12px** (0.75rem).
 - Botões e inputs: **10px** (`rounded-md`, radius − 2px).
-- Cards de reserva/filtro: **16px** (`rounded-2xl`); ícone do header: 12px (`rounded-xl`).
+- Cards de reserva/carteira: **16px** (`rounded-2xl`); ícone do header: 12px (`rounded-xl`).
 - Tags e barras de progresso: totalmente arredondado (`rounded-full`).
 
 Campos de Entrada (Inputs): altura 40px (44px no capital em mobile, 56px em desktop), fundo escuro, borda fina de 1px `#252B37`. Ativos (focus) recebem anel de **2px** Verde `#10B77F` com offset de 2px.
@@ -64,7 +64,7 @@ Barras de Progresso: Trilha cinza `#252B37`, preenchimento verde sólido `#10B77
 
 ## **5. Espaçamento e Layout (Grid)**
 
-Sistema de Grid Mobile: **4 colunas**, gutter de 16px; em desktop, container centralizado com largura máxima de 1024px (`max-w-5xl`). Os cards de reserva usam grid responsivo, e os filtros salvos rolam horizontalmente com snap em mobile.
+Sistema de Grid Mobile: **4 colunas**, gutter de 16px; em desktop, container centralizado com largura máxima de 1024px (`max-w-5xl`). Os cards de reserva usam grid responsivo, e as carteiras salvas rolam horizontalmente com snap em mobile.
 
 Margens laterais da tela: **16px** (`px-4`). Respeita a safe-area superior (`env(safe-area-inset-top)`) no header e no input fixo.
 
@@ -87,4 +87,4 @@ Tamanho mínimo de área de toque (Touch Target): **44x44px** (meta). Atualmente
 
 Transições e Animações: `transition-colors` / `transition-all` (150ms, ease padrão do Tailwind) em botões, cards e barras de progresso; acordeões e seções colapsáveis **0.2s ease-out** (fade + altura); ícone de seta gira 90° (`rotate-90`) ao expandir; ações de card aparecem em hover (`transition-opacity`); drag and drop com `@dnd-kit` (transform animado, cursor `grab`/`grabbing`).
 
-Feedback de Carregamento (Loading): ícone `Loader2` girando (`animate-spin`, 12px) dentro da tag verde do filtro em aplicação, com os demais filtros desabilitados durante o processo. Confirmações de ação via toast (ex.: "Filtro salvo", "Filtro atualizado").
+Feedback de Carregamento (Loading): ícone `Loader2` girando (`animate-spin`, 12px) dentro da tag verde da carteira em aplicação, com as demais carteiras desabilitadas durante o processo. Confirmações de ação via toast (ex.: "Carteira salva", "Carteira atualizada").

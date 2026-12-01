@@ -9,7 +9,7 @@ const addReserve = async (page: Page, name: string, pct: string) => {
 
 test("salvar registro, ver em Estatísticas, lixeira, restaurar e excluir", async ({ page }) => {
   await page.goto("/");
-  const fab = page.getByRole("button", { name: /Salvar Registro|Registro salvo/ });
+  const fab = page.getByRole("button", { name: /Salvar registro|Registro salvo/ });
 
   // Sem capital e reservas: botão não aparece.
   await expect(fab).toHaveCount(0);
@@ -19,12 +19,12 @@ test("salvar registro, ver em Estatísticas, lixeira, restaurar e excluir", asyn
   await addReserve(page, "Investir", "40");
 
   // Pronto pra salvar.
-  await expect(fab).toHaveText("Salvar Registro");
+  await expect(fab).toHaveAccessibleName("Salvar registro");
   await expect(fab).toBeEnabled();
-  await expect(page.getByText("R$ 1.000,00")).toBeVisible(); // 40% de 2.500 (parse BR)
+  await expect(page.getByText("R$ 1.000,00").first()).toBeVisible(); // 40% de 2.500 (parse BR)
 
   await fab.click();
-  await expect(fab).toHaveText("Registro salvo");
+  await expect(fab).toHaveAccessibleName("Registro salvo");
   await expect(fab).toBeDisabled();
 
   // Alterar input reativa; voltar ao valor salvo desativa de novo.
@@ -61,7 +61,7 @@ test("registro persiste após recarregar", async ({ page }) => {
   await page.goto("/");
   await page.getByPlaceholder("0,00").fill("1000");
   await addReserve(page, "Lazer", "10");
-  await page.getByRole("button", { name: "Salvar Registro" }).click();
+  await page.getByRole("button", { name: "Salvar registro" }).click();
   await page.goto("/estatisticas");
   await page.reload();
   await expect(page.getByText("Lazer R$ 100,00")).toBeVisible();
