@@ -1,0 +1,21 @@
+export interface Reserve {
+  id: string;
+  name: string;
+  percentage: number;
+}
+
+export interface ReserveSet {
+  id: string;
+  name: string;
+  reserves: Reserve[];
+  createdAt: number;
+}
+
+/** Um capital distribuído por um filtro em determinado momento. */
+export interface AllocationRecord {
+  id: string;
+  date: number;
+  capital: number;
+  setName: string;
+  reserves: Reserve[];
+}

@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { Plus, Wallet, PieChart, UserPlus, ClipboardEdit, Trash2, Filter, ChevronRight, Check, Loader2, X, GripVertical } from "lucide-react";
+import { Plus, PieChart, ClipboardEdit, Trash2, Filter, ChevronRight, Check, Loader2, X, GripVertical } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -27,21 +26,8 @@ import ReserveCard from "@/components/ReserveCard";
 import ReserveModal from "@/components/ReserveModal";
 import SetNameModal from "@/components/SetNameModal";
 import { toast } from "@/hooks/use-toast";
-
-interface Reserve {
-  id: string;
-  name: string;
-  percentage: number;
-}
-
-interface ReserveSet {
-  id: string;
-  name: string;
-  reserves: Reserve[];
-  createdAt: number;
-}
-
-const STORAGE_KEY = "budget.reserveSets";
+import { loadSets, saveSets, sameReserves } from "@/lib/storage";
+import type { Reserve, ReserveSet } from "@/types";
 
 const Index = () => {
   const [capital, setCapital] = useState("");
@@ -49,27 +35,41 @@ const Index = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingReserve, setEditingReserve] = useState<Reserve | null>(null);
 
-  const [sets, setSets] = useState<ReserveSet[]>([]);
+  // Lazy init: lê o storage antes do primeiro render, então o efeito de
+  // persistência nunca grava uma lista vazia por cima dos filtros salvos.
+  const [sets, setSets] = useState<ReserveSet[]>(loadSets);
   const [setNameModalOpen, setSetNameModalOpen] = useState(false);
   const [activeSetId, setActiveSetId] = useState<string | null>(null);
   const [applyingId, setApplyingId] = useState<string | null>(null);
   const [setsOpen, setSetsOpen] = useState(true);
   const [reservesOpen, setReservesOpen] = useState(true);
+  const [autoSavedAt, setAutoSavedAt] = useState<number | null>(null);
 
-  // Load saved sets
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setSets(JSON.parse(raw));
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  // Persist sets
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sets));
+    saveSets(sets);
   }, [sets]);
+
+  // Salvamento automático: alterações nas reservas de um filtro aplicado
+  // são gravadas no próprio filtro.
+  useEffect(() => {
+    if (!activeSetId) return;
+    const active = sets.find((s) => s.id === activeSetId);
+    if (!active || sameReserves(active.reserves, reserves)) return;
+    setSets((prev) =>
+      prev.map((s) =>
+        s.id === activeSetId ? { ...s, reserves: reserves.map((r) => ({ ...r })) } : s
+      )
+    );
+    setAutoSavedAt(Date.now());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reage só a mudanças nas reservas
+  }, [reserves, activeSetId]);
+
+  // Esconde o aviso de salvamento depois de alguns segundos.
+  useEffect(() => {
+    if (autoSavedAt === null) return;
+    const t = setTimeout(() => setAutoSavedAt(null), 2500);
+    return () => clearTimeout(t);
+  }, [autoSavedAt]);
 
   const capitalValue = parseFloat(capital.replace(/[^\d.,]/g, "").replace(",", ".")) || 0;
 
@@ -167,32 +167,7 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen pb-16">
-      {/* Header */}
-      <header className="border-b bg-card pt-[env(safe-area-inset-top)]">
-        <div className="container max-w-5xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center">
-                <Wallet className="h-5 w-5 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold">Gestão de Orçamento</h1>
-                <p className="text-sm text-muted-foreground">
-                  Distribua seu capital por porcentagem
-                </p>
-              </div>
-            </div>
-            <Link to="/signup">
-              <Button variant="outline" size="sm" className="gap-2">
-                <UserPlus className="w-4 h-4" />
-                <span className="hidden sm:inline">Cadastrar</span>
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
-
+    <div>
       {/* Capital Input (sticky) */}
       <div className="sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b pt-[env(safe-area-inset-top)]">
         <div className="container max-w-5xl mx-auto px-4 py-3 sm:py-4">
@@ -298,6 +273,15 @@ const Index = () => {
                     </h2>
                     {activeSet && (
                       <p className="text-xs text-muted-foreground">Editando filtro salvo</p>
+                    )}
+                    {autoSavedAt !== null && (
+                      <p
+                        role="status"
+                        className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary animate-in fade-in-0"
+                      >
+                        <Check className="h-3 w-3" />
+                        Filtros salvos automaticamente
+                      </p>
                     )}
                   </div>
                 </button>
